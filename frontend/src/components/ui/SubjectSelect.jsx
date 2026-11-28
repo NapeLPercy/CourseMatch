@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, ChevronDown, BookOpen } from "lucide-react";
-
-//import { studentSubjectsData } from "../../Utils/textData/subjects";
+import { studentSubjectsData } from "../../Utils/textData/subjects";
 
 export default function SubjectSelect({ value, onChange, takenNames, subjects=[] }) {
   const [open, setOpen] = useState(false);
@@ -11,7 +10,6 @@ export default function SubjectSelect({ value, onChange, takenNames, subjects=[]
 
   // Tracks whether the user moved their finger while touching an option
   const isScrolling = useRef(false);
-
   useEffect(() => {
     const handler = (e) => {
       if (wrap.current && !wrap.current.contains(e.target)) {

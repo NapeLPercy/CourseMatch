@@ -6,16 +6,15 @@ import {
   BookOpen,
   ArrowRight,
   ChevronLeft,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import "../../styles/GuestResultsSummary.css";
-import AddSubjects from "../forms/GuestCalculateAPS";
 import RelatedPosts from "../RelatedPosts";
 import SEO from "../ui/SEO";
 import { useAuth } from "../../context/AuthContext";
+import GuestCalculateAPS from "../forms/GuestCalculateAPS";
 
-export default function GuestResultsSummary({ data, posts }) {
+export default function GuestResultsSummary({ data, posts=[] }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [back, setBack] = useState(false);
@@ -26,7 +25,7 @@ export default function GuestResultsSummary({ data, posts }) {
   }, []);
 
   if (!data) return null;
-  if (back) return <AddSubjects />;
+  if (back) return <GuestCalculateAPS/>;
 
   const { courses = [], universityAPS = [], qualifiedUniversities = 0 } = data;
 
@@ -40,6 +39,7 @@ export default function GuestResultsSummary({ data, posts }) {
         description="Compare your APS score against entry requirements for South African universities."
         url="https://coursematchapp.co.za/aps-calculator"
       />
+      
 
       <div className="grs">
         {/* Back */}

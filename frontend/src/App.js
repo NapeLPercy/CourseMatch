@@ -11,7 +11,6 @@ import Account from "./pages/Account";
 import Home from "./pages/Home";
 import Features from "./pages/Features";
 
-import AddSubjects from "./components/forms/AddSubjects";
 import MyAIRecommendedCourses from "./components/data-display/MyAIRecommendedCourses";
 //subjects
 import ViewSubjectsPage from "./components/data-display/ViewSubjectsPage";
@@ -41,7 +40,6 @@ import RouteTracking from "./routes/RouteTracking";
 
 import ScrollToTop from "./components/ScrollToTop";
 import WelcomeOnboarding from "./components/data-display/WelcomeOnboarding";
-import GuestCalculateAPS from "./components/forms/GuestCalculateAPS";
 import BlogList from "./pages/BlogList";
 import BlogPost from "./pages/BlogPost";
 import DeepDive from "./components/data-display/DeepDive";
@@ -72,6 +70,8 @@ import { CareerGoals } from "./components/forms/PersonalityFiles/CareerGoals";
 import { PersonalityProfile } from "./components/forms/PersonalityFiles/PersonalityProfile";
 import MyCareerGoals from "./components/data-display/CareerGoals";
 import MyPersonalityProfile from "./components/data-display/PersonalityProfile";
+import StudentAddSubjects from "./components/forms/StudentAddSubjects";
+import GuestCalculateAPS from "./components/forms/GuestCalculateAPS";
 function App() {
   return (
     <UserProvider>
@@ -119,7 +119,7 @@ function App() {
                 {/* PUBLIC TOOLS AND COURSE PAGES    */}
                 {/* -------------------------------- */}
 
-                <Route path="/aps-calculator" element={<GuestCalculateAPS />} />
+                <Route path="/aps-calculator" element={<GuestCalculateAPS/>} />
 
                 <Route
                   path="/nsfas-eligibility-checker"
@@ -169,7 +169,7 @@ function App() {
 
                   <Route
                     path="/student/add/subjects"
-                    element={<AddSubjects />}
+                    element={<StudentAddSubjects />}
                   />
 
                   <Route

@@ -1,32 +1,29 @@
 import { useState, useEffect } from "react";
-import {
-  Plus,
-  Trash2,
-  Send,
-  X,
-  AlertCircle,
-  CheckCircle2,
-  BookOpen,
-} from "lucide-react";
+import { Plus, Trash2, Send, X, AlertCircle, CheckCircle2 } from "lucide-react";
 import "../../styles/AddSubjects.css";
 import { useSubjects } from "../../context/SubjectContext";
-import { addStudentSubjects } from "../../services/subjectService";
-import { useGetAllSystemSubjects } from "../../hooks/useSubjects";
 import SubmitSuccess from "../ui/SubmitSuccess";
+import SubmitError from "../ui/SubmitError";
 import ProgressBar from "../ui/ProgressBar";
 import PageHeader from "../ui/PageHeader";
 import { validate } from "../../Utils/subjectsValidater";
 import SubjectSelect from "../ui/SubjectSelect";
-import MinorCourseMatching from "../data-display/MinorCourseMatching";
 
-export default function AddSubjects() {
-  const { addSubjects, getSubjects } = useSubjects();
+export default function AddSubjects({
+  icon,
+  title,
+  subtitle,
+  btnText,
+  allSystemSubjects,
+  handleSubmit,
+  error,
+  success,
+  loading,
+}) {
+  const { getSubjects } = useSubjects();
 
   const [subjects, setSubjects] = useState([{ name: "", mark: "" }]);
   const [errors, setErrors] = useState([]);
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [showMinorMatches, setShowMinorMatches] = useState(false);
   const MAX = 15;
   const MIN = 7;
 
@@ -55,58 +52,13 @@ export default function AddSubjects() {
     if (subjectsData && subjectsData.length > 0) setSubjects(subjectsData);
   }, []);
 
-  const { data: allSystemSubjects } = useGetAllSystemSubjects();
-
-  const handleSubmit = async () => {
+  const handleBtnClick = () => {
     const errs = validate(subjects);
     if (errs.length) {
       setErrors(errs);
       return;
     }
-
-    setLoading(true);
-    setErrors([]);
-
-    const payload = subjects.map((s) => ({ ...s, endorsementSubject: 0 }));
-
-    try {
-      const { data } = await addStudentSubjects(payload);
-      if (!data.success) {
-        setErrors([data.message] || ["Subjects submission failed"]);
-        return;
-      }
-      setSubmitted(true);
-      addSubjects(data.subjects);
-      setTimeout(() => reset(), 3000);
-
-      ///subjects submitted, add endorsement to session,remove current dashboard
-      sessionStorage.setItem("endorsement", JSON.stringify(data?.endorsement));
-
-      sessionStorage.removeItem("student_dashboard");
-      setShowMinorMatches(true);
-    } catch (err) {
-      setErrors([
-        err.response?.data?.message || "Submission failed. Try again.",
-      ]);
-
-      const errorOuput = err?.response;
-      //user already added subjects,show minor match
-      if (
-        errorOuput.data.message === "You already added your Subjects" &&
-        errorOuput.status === 409
-      ) {
-        setShowMinorMatches(true);
-      }
-    } finally {
-      setLoading(false);
-      setTimeout(() => setSubmitted(false), 3000);
-    }
-  };
-
-  const reset = () => {
-    setSubjects([{ name: "", mark: "" }]);
-    setErrors([]);
-    setSubmitted(false);
+    handleSubmit(subjects);
   };
 
   const requirements = [
@@ -138,16 +90,10 @@ export default function AddSubjects() {
     },
   ];
 
-  if (showMinorMatches) return <MinorCourseMatching />;
   return (
     <div className="as">
       {/* Header */}
-      <PageHeader
-        icon={BookOpen}
-        title="Add your subjects"
-        subtitle="Enter your matric subjects and marks. You need between 7 and 15
-            subjects."
-      />
+      <PageHeader icon={icon} title={title} subtitle={subtitle} />
 
       {/* Requirements strip */}
       <div className="as__reqs">
@@ -237,8 +183,9 @@ export default function AddSubjects() {
         </div>
       )}
 
-      {/* Success */}
-      {submitted && <SubmitSuccess success="Subjects submitted successfully" />}
+      {/* Success  and failure*/}
+      {success && <SubmitSuccess success={success} />}
+      {error && <SubmitError error={error} />}
 
       {/* Actions */}
       <div className="as__actions">
@@ -251,7 +198,7 @@ export default function AddSubjects() {
         <button
           type="button"
           className="as__submit-btn"
-          onClick={handleSubmit}
+          onClick={handleBtnClick}
           disabled={loading}
         >
           {loading ? (
@@ -259,7 +206,7 @@ export default function AddSubjects() {
           ) : (
             <Send size={16} strokeWidth={2.2} />
           )}
-          {loading ? "Saving…" : "Submit Subjects"}
+          {loading ? "Saving…" : btnText}
         </button>
       </div>
     </div>
