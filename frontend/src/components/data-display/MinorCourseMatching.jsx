@@ -8,6 +8,7 @@ import CoursePreview from "./CoursePreview";
 import ErrorState from "../ui/ErrorState";
 import "../../styles/MinorCourseMatching.css";
 import { GraduationCap } from "lucide-react";
+import PageHeader from "../ui/PageHeader";
 
 function UniversityCardSkeleton() {
   return (
@@ -35,8 +36,8 @@ export default function MinorCourseMatching() {
     setLoadingId(uni.id);
     setError(false);
     try {
-      const {courses} = await getUniversityCourses(uni.id);
-  
+      const { courses } = await getUniversityCourses(uni.id);
+
       const endorsement =
         JSON.parse(sessionStorage.getItem("endorsement")) ?? null;
 
@@ -87,19 +88,13 @@ export default function MinorCourseMatching() {
 
   return (
     <div className="mcm">
-      <div className="mcm__hero">
-        <div className="mcm__hero-icon">
-          <GraduationCap size={26} strokeWidth={1.8} />
-        </div>
-        <div className="mcm__hero-text">
-          <h2 className="mcm__title">See your matches instantly</h2>
-          <p className="mcm__subtitle">
-            Pick a university to see which courses you qualify for based on your
-            subjects and marks.
-          </p>
-        </div>
-      </div>
+     
 
+      <PageHeader
+        icon={GraduationCap}
+        title="See your matches instantly"
+        subtitle="Pick a university to see which courses you qualify for based on your subjects and marks."
+      />
       <div className="mcm__grid">
         {skelLoading
           ? Array.from({ length: 6 }).map((_, i) => (

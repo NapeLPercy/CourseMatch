@@ -2,60 +2,11 @@
 
 .mcm {
   width: 100%;
-  margin: 100px auto 0;
-  padding: 0 20px 60px;
+  padding: 24px 28px 48px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-}
-
-.mcm__hero {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 22px 24px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 2px 12px rgba(30, 58, 138, 0.05);
-}
-
-.mcm__hero-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #1e3a8a, #2563eb);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
-}
-
-.mcm__hero-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-
-
-.mcm__title {
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0;
-  line-height: 1.2;
-}
-
-.mcm__subtitle {
-  font-size: 0.82rem;
-  line-height: 1.65;
-  color: #475569;
-  margin: 0;
 }
 
 /* ── GRID ────────────────────────────────── */
@@ -209,10 +160,8 @@
   margin-top: auto;
 }
 
-@media (max-width: 480px) {
-  .mcm__hero {
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
+@media (max-width: 900px) {
+  .mcm {
+    padding: 16px 16px 40px;
   }
 }

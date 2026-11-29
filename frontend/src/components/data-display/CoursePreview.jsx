@@ -4,6 +4,7 @@ import { BookOpen, UserCircle, ArrowRight, Sparkles } from "lucide-react";
 import renderCourseList from "../ui/CourseList";
 import EmptyState from "../ui/EmptyState";
 import "../../styles/CoursePreview.css";
+import PageHeader from "../ui/PageHeader";
 
 export default function CoursePreview({
   courseList,
@@ -19,19 +20,13 @@ export default function CoursePreview({
   return (
     <div className="cp">
       {/* Header */}
-      <div className="cp__hero">
-        <div className="cp__hero-icon">
-          <BookOpen size={24} strokeWidth={1.8} />
-        </div>
-        <div className="cp__hero-text">
-          <h2 className="cp__title">Your top matches</h2>
-          <p className="cp__subtitle">
-            Showing your top {sorted.length} qualified courses sorted by APS.
+      <PageHeader
+        icon={BookOpen}
+        title="Your top matches"
+        subtitle={`Showing your top ${sorted.length} qualified courses sorted by APS.
             Add your personality profile to unlock AI-powered explanations and
-            personalized recommendations.
-          </p>
-        </div>
-      </div>
+            personalized recommendations.`}
+      />
 
       {/* AI nudge banner */}
       <div className="cp__nudge">
