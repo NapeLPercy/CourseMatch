@@ -22,8 +22,6 @@ router.get(
 
 router.get(
   "/all",
-  authenticate,
-  authorize("STUDENT"),
   subjectController.getSystemSubjects,
 );
 

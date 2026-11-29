@@ -87,19 +87,10 @@ exports.getSubjects = async (req, res) => {
 //get all saved subjects in the system
 exports.getSystemSubjects = async (req, res) => {
   try {
-    const { userId } = req;
-
-    if (!userId) {
-      return res
-        .status(401)
-        .json({ success: false, message: "You are not authorized" });
-    }
-
-    //delegate to subject model
     const subjects = await getSystemSubjects();
 
     return res.status(200).json({
-     subjects,
+      subjects,
       success: true,
       message: "System Subjects successfuly fetched!",
     });
@@ -117,7 +108,7 @@ exports.updateMark = async (req, res) => {
     const { subjectId } = req.params;
     const { newSubjectMark } = req.body;
     const { userId, studentId } = req;
-    
+
     if (!userId) {
       return res
         .status(401)
