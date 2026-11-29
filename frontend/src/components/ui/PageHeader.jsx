@@ -11,6 +11,7 @@ export default function PageHeader({
   pillTwo,
   backPath,
   onBack,
+  backBtnText = "Back",
 }) {
   const navigate = useNavigate();
 
@@ -24,7 +25,7 @@ export default function PageHeader({
     <div className="ph">
       <button className="ph__back" onClick={handleBack}>
         <ChevronLeft size={16} strokeWidth={2.5} />
-        Back
+        {backBtnText}
       </button>
 
       <div className="ph__hero">
