@@ -13,8 +13,9 @@ import RelatedPosts from "../RelatedPosts";
 import SEO from "../ui/SEO";
 import { useAuth } from "../../context/AuthContext";
 import GuestCalculateAPS from "../forms/GuestCalculateAPS";
+import PageHeader from "../ui/PageHeader";
 
-export default function GuestResultsSummary({ data, posts=[] }) {
+export default function GuestResultsSummary({ data, posts = [] }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [back, setBack] = useState(false);
@@ -25,9 +26,10 @@ export default function GuestResultsSummary({ data, posts=[] }) {
   }, []);
 
   if (!data) return null;
-  if (back) return <GuestCalculateAPS/>;
+  if (back) return <GuestCalculateAPS />;
 
   const { courses = [], universityAPS = [], qualifiedUniversities = 0 } = data;
+  const count = courses?.length;
 
   const scrollToCta = () =>
     ctaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -39,52 +41,22 @@ export default function GuestResultsSummary({ data, posts=[] }) {
         description="Compare your APS score against entry requirements for South African universities."
         url="https://coursematchapp.co.za/aps-calculator"
       />
-      
 
       <div className="grs">
         {/* Back */}
-        <button className="grs__back" onClick={() => setBack(true)}>
+        {/* <button className="grs__back" onClick={() => setBack(true)}>
           <ChevronLeft size={16} strokeWidth={2.5} />
           Back to Calculator
-        </button>
+        </button> */}
 
         {/* Hero */}
-        <div className="grs__hero">
-          <div className="grs__hero-icon">
-            <Trophy size={28} strokeWidth={1.8} />
-          </div>
-          <div className="grs__hero-text">
-            <h1 className="grs__title">Your results are in!</h1>
-            <p className="grs__subtitle">
-              Based on your subjects and marks, here's what you qualify for.
-            </p>
-          </div>
-        </div>
-
-        {/* Stats strip */}
-        <div className="grs__stats">
-          <div className="grs__stat">
-            <div className="grs__stat-icon grs__stat-icon--blue">
-              <BookOpen size={16} strokeWidth={2} />
-            </div>
-            <div className="grs__stat-body">
-              <strong>{courses.length}</strong>
-              <span>Qualifications</span>
-            </div>
-          </div>
-          <div className="grs__stat-divider" />
-          <div className="grs__stat">
-            <div className="grs__stat-icon grs__stat-icon--green">
-              <Building2 size={16} strokeWidth={2} />
-            </div>
-            <div className="grs__stat-body">
-              <strong>{qualifiedUniversities}</strong>
-              <span>
-                {qualifiedUniversities === 1 ? "University" : "Universities"}
-              </span>
-            </div>
-          </div>
-        </div>
+        <PageHeader
+          icon={Trophy}
+          title="Your APS results are in!"
+          subtitle="Based on your subjects and marks, here's what you qualify for."
+          pillOne={`${count} ${count === 1 ? "Qualification" : "Qualifications"}`}
+          pillTwo={`${qualifiedUniversities} ${qualifiedUniversities === 1 ? "University" : "Univesities"}`}
+        />
 
         {/* Section */}
         <div className="grs__section">
