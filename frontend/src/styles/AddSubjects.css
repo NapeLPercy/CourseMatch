@@ -479,7 +479,7 @@
 .as__select-search-input {
   flex: 1;
   border: none;
-  outline: none;
+  outline: none !important;
   font-family: "Inter", "Segoe UI", system-ui, sans-serif;
   font-size: 0.84rem;
   color: #1e293b;
