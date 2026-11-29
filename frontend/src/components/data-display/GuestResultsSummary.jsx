@@ -12,13 +12,11 @@ import "../../styles/GuestResultsSummary.css";
 import RelatedPosts from "../RelatedPosts";
 import SEO from "../ui/SEO";
 import { useAuth } from "../../context/AuthContext";
-import GuestCalculateAPS from "../forms/GuestCalculateAPS";
 import PageHeader from "../ui/PageHeader";
 
-export default function GuestResultsSummary({ data, posts = [] }) {
+export default function GuestResultsSummary({ data, posts = [], onReset }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [back, setBack] = useState(false);
   const ctaRef = useRef(null);
 
   useEffect(() => {
@@ -26,7 +24,6 @@ export default function GuestResultsSummary({ data, posts = [] }) {
   }, []);
 
   if (!data) return null;
-  if (back) return <GuestCalculateAPS />;
 
   const { courses = [], universityAPS = [], qualifiedUniversities = 0 } = data;
   const count = courses?.length;
@@ -43,12 +40,6 @@ export default function GuestResultsSummary({ data, posts = [] }) {
       />
 
       <div className="grs">
-        {/* Back */}
-        {/* <button className="grs__back" onClick={() => setBack(true)}>
-          <ChevronLeft size={16} strokeWidth={2.5} />
-          Back to Calculator
-        </button> */}
-
         {/* Hero */}
         <PageHeader
           icon={Trophy}
@@ -56,6 +47,8 @@ export default function GuestResultsSummary({ data, posts = [] }) {
           subtitle="Based on your subjects and marks, here's what you qualify for."
           pillOne={`${count} ${count === 1 ? "Qualification" : "Qualifications"}`}
           pillTwo={`${qualifiedUniversities} ${qualifiedUniversities === 1 ? "University" : "Univesities"}`}
+          onBack={onReset}
+          backBtnText="Back to APS Calculator"
         />
 
         {/* Section */}

@@ -9,9 +9,12 @@ import GuestResultsSummary from "../data-display/GuestResultsSummary";
 import { calculateApsFaqs } from "../../Utils/textData/SeoFaqs";
 
 export default function GuestCalculateAPS() {
-  const [results, setResults] = useState(null);
+  const [results, setResults] = useState(() => {
+    const saved = sessionStorage.getItem("guest-aps-results");
+    return saved ? JSON.parse(saved) : null;
+  });
   const { data: allSystemSubjects } = useGetAllSystemSubjects();
-  const { mutate, isPending, isSuccess, isError, error } =
+  const { mutate, isPending, isSuccess, isError, error, reset } =
     useGuestGetAllQualifications();
 
   const handleCalculateAPS = (subjects) => {
@@ -23,8 +26,12 @@ export default function GuestCalculateAPS() {
           data?.data?.qualifications,
           data?.data?.endorsement,
         );
-        const results = filter.getQualifiedCourses();
-        setResults(results);
+        const computedResults = filter.getQualifiedCourses();
+        sessionStorage.setItem(
+          "guest-aps-results",
+          JSON.stringify(computedResults),
+        );
+        setResults(computedResults);
       },
       onError: (error) => {
         console.log(error?.response, "here is the errro");
@@ -32,7 +39,16 @@ export default function GuestCalculateAPS() {
     });
   };
 
-  if (results) return <GuestResultsSummary data={results} posts={[]} />;
+  const handleReset = () => {
+    sessionStorage.removeItem("guest-aps-results");
+    setResults(null);
+    reset();
+  };
+
+  if (results)
+    return (
+      <GuestResultsSummary data={results} posts={[]} onReset={handleReset} />
+    );
   return (
     <>
       <SEO

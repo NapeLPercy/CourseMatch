@@ -23,29 +23,6 @@
   }
 }
 
-/* ── BACK ────────────────────────────────── */
-.grs__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
-  background: #ffffff;
-  color: #475569;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  align-self: flex-start;
-  transition: all 0.18s ease;
-}
-
-.grs__back:hover {
-  border-color: #2563eb;
-  color: #2563eb;
-  background: #dbeafe;
-}
-
 /* ── SECTION ─────────────────────────────── */
 .grs__section {
   display: flex;
