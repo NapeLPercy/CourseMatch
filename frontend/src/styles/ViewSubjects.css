@@ -268,3 +268,90 @@
     grid-template-columns: 1fr;
   }
 }
+
+/*TABS*/
+/* Batch tabs */
+.vs__tabs-wrapper {
+  width: 100%;
+  margin: 24px 0;
+  overflow: hidden;
+}
+
+.vs__tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vs__tabs::-webkit-scrollbar {
+  height: 4px;
+}
+
+.vs__tabs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vs__tabs::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.vs__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.vs__tab:hover {
+  border-color: #1e3a8a;
+  color: #1e3a8a;
+}
+
+.vs__tab--active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: #fff;
+}
+
+.vs__tab--active:hover {
+  background: #1e3a8a;
+  color: #fff;
+}
+
+.vs__tab-year {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+  .vs__tabs-wrapper {
+    margin: 18px 0;
+  }
+
+  .vs__tabs {
+    gap: 7px;
+  }
+
+  .vs__tab {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}

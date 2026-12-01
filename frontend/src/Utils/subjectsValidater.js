@@ -41,7 +41,9 @@ export function validate(subjects) {
     names.includes("Technical Mathematics") ||
     names.includes("Mathematical Literacy");
   if (!hasMath) {
-    errors.push("You must include Mathematics, Technical Mathematics or Mathematical Literacy.");
+    errors.push(
+      "You must include Mathematics, Technical Mathematics or Mathematical Literacy.",
+    );
   }
 
   // 6. Life Orientation required
@@ -62,6 +64,18 @@ export function validate(subjects) {
   if (!hasHL) {
     errors.push("You must include at least one HL subject (e.g. English HL).");
   }
+
+  return errors;
+}
+
+//validates academic term and year
+export function validateBatch(subjectBatchName, year) {
+  const errors = [];
+
+  if (!year || year.length === 0) errors.push("Academic year is required.");
+
+  if (!subjectBatchName || subjectBatchName.length === 0)
+    errors.push("Academic term is required.");
 
   return errors;
 }

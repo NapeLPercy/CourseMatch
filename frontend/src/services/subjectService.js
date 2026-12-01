@@ -1,4 +1,4 @@
-import { api, handleApiError } from "./api";
+import { api} from "./api";
 
 export async function getSubjects() {
   const res = api.get(`/api/subjects`);
@@ -10,8 +10,8 @@ export async function getAllSystemSubjects() {
   return res;
 }
 
-export async function addStudentSubjects(subjects) {
-  const res = api.post(`/api/subjects/add`, { subjects });
+export async function addStudentSubjects(subjectsData) {
+  const res = api.post(`/api/subjects/add`, { subjectsData });
   return res;
 }
 

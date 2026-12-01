@@ -6,9 +6,8 @@ import SubmitSuccess from "../ui/SubmitSuccess";
 import SubmitError from "../ui/SubmitError";
 import ProgressBar from "../ui/ProgressBar";
 import PageHeader from "../ui/PageHeader";
-import { validate } from "../../Utils/subjectsValidater";
+import { validate, validateBatch } from "../../Utils/subjectsValidater";
 import SubjectSelect from "../ui/SubjectSelect";
-
 export default function AddSubjects({
   icon,
   title,
@@ -19,15 +18,24 @@ export default function AddSubjects({
   error,
   success,
   loading,
+  showAcademicsCategories = false,
 }) {
   const { getSubjects } = useSubjects();
 
   const [subjects, setSubjects] = useState([{ name: "", mark: "" }]);
+  const [batchName, setBatchName] = useState("");
+  const [year, setYear] = useState(""); //new Date().getFullYear()
   const [errors, setErrors] = useState([]);
   const MAX = 15;
   const MIN = 7;
 
   const takenNames = new Set(subjects.map((s) => s.name).filter(Boolean));
+
+  const batches = ["Term 1", "Term 2", "Term 3", "Term 4", "Matric"];
+  const years = Array.from(
+    { length: 10 },
+    (_, i) => new Date().getFullYear() - i,
+  );
 
   const addRow = () => {
     if (subjects.length >= MAX) return;
@@ -49,16 +57,33 @@ export default function AddSubjects({
 
   useEffect(() => {
     const subjectsData = getSubjects();
-    if (subjectsData && subjectsData.length > 0) setSubjects(subjectsData);
+
+    if (subjectsData && subjectsData.length > 0) {
+      // Use a Map to keep only one subject per subjectName
+      const uniqueSubjects = Array.from(
+        new Map(
+          subjectsData.map((subject) => [subject.name, subject]),
+        ).values(),
+      );
+      setSubjects(uniqueSubjects);
+    }
   }, []);
 
+  //btn click handler
   const handleBtnClick = () => {
-    const errs = validate(subjects);
-    if (errs.length) {
-      setErrors(errs);
-      return;
-    }
-    handleSubmit(subjects);
+    const subjectErrors = validate(subjects);
+
+    const batchErrors = showAcademicsCategories
+      ? validateBatch(batchName, year)
+      : [];
+
+    const allErrors = [...subjectErrors, ...batchErrors];
+
+    setErrors(allErrors);
+
+    if (allErrors.length) return;
+
+    handleSubmit({ subjects, year, batchName });
   };
 
   const requirements = [
@@ -158,6 +183,59 @@ export default function AddSubjects({
         ))}
       </div>
 
+      {/* Subjects batch */}
+      {showAcademicsCategories && (
+        <div className="as__batch-fields">
+          <div className="as__batch-field">
+            <label htmlFor="batchName" className="as__batch-label">
+              Academic Term
+            </label>
+
+            <select
+              id="batchName"
+              className="as__batch-select"
+              value={batchName}
+              onChange={(e) => {
+                setBatchName(e.target.value);
+                if (errors.length) setErrors([]);
+              }}
+              required
+            >
+              <option value="">Select academic term</option>
+              {batches.map((batch) => (
+                <option key={batch} value={batch}>
+                  {batch}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="as__batch-field">
+            <label htmlFor="batchYear" className="as__batch-label">
+              Academic year
+            </label>
+
+            <select
+              id="batchYear"
+              className="as__batch-select"
+              value={year}
+              onChange={(e) => {
+                setYear(Number(e.target.value));
+                if (errors.length) setErrors([]);
+              }}
+              required
+            >
+              <option value="">Select academic year</option>
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
       {/* Errors */}
       {errors.length > 0 && (
         <div className="as__errors">
@@ -192,7 +270,7 @@ export default function AddSubjects({
         {subjects.length < MAX && (
           <button type="button" className="as__add-btn" onClick={addRow}>
             <Plus size={15} strokeWidth={2.2} />
-            Add Another
+            Add Subject
           </button>
         )}
         <button

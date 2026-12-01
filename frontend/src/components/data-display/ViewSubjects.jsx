@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Edit3, School, BookOpen, TrendingUp } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Edit3, BookOpen, TrendingUp } from "lucide-react";
 import EditmarkModal from "../forms/EditmarkModal";
 import EmptyState from "../ui/EmptyState";
 import "../../styles/ViewSubjects.css";
@@ -37,10 +37,46 @@ export default function ViewSubjects({
   onUpdateError,
 }) {
   const [editingSubject, setEditingSubject] = useState(null);
+  const [activeBatch, setActiveBatch] = useState(null);
 
-  const avg = subjects.length
+  // Get unique batches from the returned subjects
+  const batches = useMemo(() => {
+    const uniqueBatches = new Map();
+
+    subjects.forEach((subject) => {
+      const key = `${subject.batch_name}-${subject.batch_year}`;
+
+      if (!uniqueBatches.has(key)) {
+        uniqueBatches.set(key, {
+          name: subject.batch_name,
+          year: subject.batch_year,
+          key,
+        });
+      }
+    });
+
+    return Array.from(uniqueBatches.values()).sort(
+      (a, b) => Number(b.year) - Number(a.year) || a.name.localeCompare(b.name),
+    );
+  }, [subjects]);
+
+  // Select the first batch by default
+  const selectedBatch =
+    batches.find((batch) => batch.key === activeBatch) || batches[0];
+
+  // Filter subjects using the selected batch
+  const filteredSubjects = selectedBatch
+    ? subjects.filter(
+        (subject) =>
+          subject.batch_name === selectedBatch.name &&
+          Number(subject.batch_year) === Number(selectedBatch.year),
+      )
+    : [];
+
+  const avg = filteredSubjects.length
     ? Math.round(
-        subjects.reduce((s, sub) => s + Number(sub.mark), 0) / subjects.length,
+        filteredSubjects.reduce((s, sub) => s + Number(sub.mark), 0) /
+          filteredSubjects.length,
       )
     : null;
 
@@ -49,10 +85,12 @@ export default function ViewSubjects({
       <PageHeader
         icon={BookOpen}
         title="My subjects"
-        subtitle="Your submitted matric subjects and marks used for course matching."
+        subtitle="View and manage your submitted subjects and academic results."
         pillOne={
-          subjects.length > 0
-            ? `${subjects.length} subject${subjects.length !== 1 ? "s" : ""}`
+          filteredSubjects.length > 0
+            ? `${filteredSubjects.length} subject${
+                filteredSubjects.length !== 1 ? "s" : ""
+              }`
             : null
         }
         pillTwo={avg !== null ? `Avg ${avg}%` : null}
@@ -65,53 +103,77 @@ export default function ViewSubjects({
       )}
 
       {!loading && subjects.length > 0 && (
-        <div className="vs__grid">
-          {subjects.map((subject, i) => {
-            const { cls, label } = getMarkBand(Number(subject.mark));
-            const mark = Number(subject.mark);
-            return (
-              <div
-                key={subject.subject_id}
-                className="vs__card"
-                style={{ "--i": i }}
-              >
-                {/* Header */}
-                <div className="vs__card-header">
-                  <div className="vs__card-icon">
-                    <TrendingUp size={15} strokeWidth={2} />
-                  </div>
-                  <button
-                    className="vs__card-edit"
-                    onClick={() => setEditingSubject(subject)}
-                    aria-label={`Edit ${subject.name}`}
+        <>
+          {/* Batch tabs */}
+          <div className="vs__tabs-wrapper">
+            <div className="vs__tabs">
+              {batches.map((batch) => (
+                <button
+                  key={batch.key}
+                  type="button"
+                  className={`vs__tab ${
+                    selectedBatch?.key === batch.key ? "vs__tab--active" : ""
+                  }`}
+                  onClick={() => setActiveBatch(batch.key)}
+                >
+                  <span>{batch.name}</span>
+                  <span className="vs__tab-year">{batch.year}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Selected batch subjects */}
+          {filteredSubjects.length === 0 ? (
+            <EmptyState message="No subjects have been submitted for this batch yet. Add subjects to see them here." />
+          ) : (
+            <div className="vs__grid">
+              {filteredSubjects.map((subject, i) => {
+                const { cls, label } = getMarkBand(Number(subject.mark));
+                const mark = Number(subject.mark);
+
+                return (
+                  <div
+                    key={subject.student_subject_id}
+                    className="vs__card"
+                    style={{ "--i": i }}
                   >
-                    <Edit3 size={13} strokeWidth={2.2} />
-                    Edit
-                  </button>
-                </div>
+                    <div className="vs__card-header">
+                      <div className="vs__card-icon">
+                        <TrendingUp size={15} strokeWidth={2} />
+                      </div>
 
-                {/* Name */}
-                <h3 className="vs__card-name">{subject.name}</h3>
+                      <button
+                        className="vs__card-edit"
+                        onClick={() => setEditingSubject(subject)}
+                        aria-label={`Edit ${subject.name}`}
+                      >
+                        <Edit3 size={13} strokeWidth={2.2} />
+                        Edit
+                      </button>
+                    </div>
 
-                {/* Progress bar */}
-                <div className="vs__bar-wrap">
-                  <div className="vs__bar-track">
-                    <div
-                      className={`vs__bar-fill ${cls}`}
-                      style={{ width: `${mark}%` }}
-                    />
+                    <h3 className="vs__card-name">{subject.name}</h3>
+
+                    <div className="vs__bar-wrap">
+                      <div className="vs__bar-track">
+                        <div
+                          className={`vs__bar-fill ${cls}`}
+                          style={{ width: `${mark}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className={`vs__card-mark ${cls}`}>
+                      <span className="vs__card-mark-value">{mark}%</span>
+                      <span className="vs__card-mark-label">{label}</span>
+                    </div>
                   </div>
-                </div>
-
-                {/* Mark badge */}
-                <div className={`vs__card-mark ${cls}`}>
-                  <span className="vs__card-mark-value">{mark}%</span>
-                  <span className="vs__card-mark-label">{label}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       {editingSubject && (
