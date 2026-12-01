@@ -3,13 +3,12 @@ const db = require("../config/db");
 module.exports = {
   // Insert student's subjects
   insertSubjects: async (subjectValues) => {
-    console.log("In the model");
     const sql = `
       INSERT INTO student_subject (
         student_id,
         subject_id,
-        mark,
-        endorsement_subject
+        batch_id,
+        mark
       )
       VALUES ?
     `;
@@ -18,6 +17,58 @@ module.exports = {
       db.query(sql, [subjectValues], (err, result) => {
         if (err) return reject(err);
         resolve(result);
+      });
+    });
+  },
+
+  //insert subject batch
+
+  insertSubjectBatch: async (studentId, name, year) => {
+    const sql = `
+      INSERT INTO subject_batch (student_id, name, year)
+      VALUES (?, ?, ?)
+    `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [studentId, name, year], (err, result) => {
+        if (err) return reject(err);
+
+        console.log("This is the results bro", result);
+        resolve(result.insertId);
+      });
+    });
+  },
+  //get subjects batches
+  getSubjectBatchesByStudentId: async (studentId) => {
+    const sql = `
+    SELECT id, name, year, created_at
+    FROM subject_batch
+    WHERE student_id = ?
+    ORDER BY year DESC, created_at DESC
+  `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [studentId], (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
+    });
+  },
+
+  getSubjectBatchByNameAndYear: async (studentId, name, year) => {
+    const sql = `
+    SELECT id, name, year
+    FROM subject_batch
+    WHERE student_id = ?
+      AND name = ?
+      AND year = ?
+    LIMIT 1
+  `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [studentId, name, year], (err, result) => {
+        if (err) return reject(err);
+        resolve(result[0] || null);
       });
     });
   },
@@ -42,14 +93,22 @@ module.exports = {
   // Get student's subjects
   getSubjectsByStudentIdForUser: async (studentId) => {
     const sql = `
-      SELECT
-        ss.subject_id AS id,
-        s.name,
-        ss.mark
-      FROM student_subject ss
-      JOIN subject s
-        ON ss.subject_id = s.subject_id
-      WHERE ss.student_id = ?
+    SELECT
+    ss.student_subject_id,
+    ss.subject_id AS id,
+    s.name,
+    ss.mark,
+    ss.endorsement_subject,
+    sb.id AS batch_id,
+    sb.name AS batch_name,
+    sb.year AS batch_year
+    FROM student_subject ss
+    JOIN subject s
+      ON ss.subject_id = s.subject_id
+    JOIN subject_batch sb
+      ON ss.batch_id = sb.id
+    WHERE ss.student_id = ?
+    ORDER BY ss.mark, sb.year DESC, sb.created_at DESC;
     `;
 
     return new Promise((resolve, reject) => {
@@ -60,7 +119,7 @@ module.exports = {
     });
   },
 
-  // Update single mark value
+  //Update single mark value
   updateMark: async (subjectId, studentId, subjectMark) => {
     const sql = `
       UPDATE student_subject

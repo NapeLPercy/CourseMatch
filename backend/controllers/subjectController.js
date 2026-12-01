@@ -11,29 +11,31 @@ const {
 /*Add subjects*/
 exports.addSubjects = async (req, res) => {
   try {
-    const { subjects } = req.body;
+    const {
+      subjectsData: { subjects, batchName, year },
+    } = req.body;
+
     const userId = req.userId;
     const studentId = req.studentId;
-
     if (!userId) {
       return res
         .status(401)
         .json({ success: false, message: "You are not authorized" });
     }
 
-    if (!subjects) {
+    if (!subjects || !batchName || !year) {
       return res.status(400).json({
         success: false,
-        message: "Subjects are required",
+        message: "Subjects information is required",
       });
     }
 
-    const result = await addSubjects(subjects, studentId, userId);
+    const result = await addSubjects(subjects, batchName, year, studentId);
 
-    if (result?.subjectsExists) {
+    if (result?.batchExists) {
       return res.status(409).json({
         success: false,
-        message: "You already added your Subjects",
+        message: "You have already submitted a batch with this name and year.",
       });
     }
 
@@ -41,7 +43,8 @@ exports.addSubjects = async (req, res) => {
       success: true,
       message: "Subjects added successfully",
       subjects: subjects,
-      endorsement: result?.endorsement,
+      batchName: batchName,
+      year: year,
     });
   } catch (error) {
     return res.status(500).json({

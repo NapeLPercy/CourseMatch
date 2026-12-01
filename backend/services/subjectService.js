@@ -3,6 +3,7 @@ const { v4: uuidv4 } = require("uuid");
 const dotenv = require("dotenv");
 dotenv.config();
 const subjectModel = require("../models/Subject");
+const subjectBatchModel = require("../models/SubjectsBatch");
 const { insertStudentEndorsement } = require("./studentService");
 const SubjectsSanitizer = require("./subjectsSanitizer");
 const MatricEndorsement = require("./matrixEndorsement");
@@ -11,7 +12,7 @@ const MatricEndorsement = require("./matrixEndorsement");
 2 Compute matric endorsement for 7 clean subjects
 3 Compute and insert endorsement */
 
-async function addSubjects(subjects, studentId, userId) {
+async function addSubjects(subjects, batchName, year, studentId) {
   const conn = await new Promise((resolve, reject) => {
     db.getConnection((err, connection) => {
       if (err) return reject(err);
@@ -22,30 +23,41 @@ async function addSubjects(subjects, studentId, userId) {
   try {
     await conn.promise().beginTransaction();
 
+    //checks if subjects batch already exist
+    const existingBatch = await subjectBatchModel.getSubjectBatchByNameAndYear(
+      studentId,
+      batchName,
+      year,
+    );
+
+    if (existingBatch) {
+      return { batchExists: true };
+    }
+
+    //insert subjects batch
+    const subjectBatchId = await subjectModel.insertSubjectBatch(
+      studentId,
+      batchName,
+      year,
+    );
+
+    //insert subjects
     const subjectValues = subjects.map((s) => [
       studentId,
       s.id,
+      subjectBatchId,
       s.mark,
-      s.endorsementSubject,
     ]);
-
-    //check if subjectsexists
-    const exist = await subjectModel.subjectsExist(studentId);
-    if (exist) {
-      return { subjectsExists: true };
-    }
-
     await subjectModel.insertSubjects(subjectValues);
 
-    let { endorsement } = computeEndorsementAndAPSSubjects(subjects);
-
-    await insertStudentEndorsement(endorsement, userId);
+    //let { endorsement } = computeEndorsementAndAPSSubjects(subjects);
+    //await insertStudentEndorsement(endorsement, userId);
 
     await conn.promise().commit();
     /*always return an endorsement, if the req returns before this point,
      it means the subjects already exists, and there endorsement already 
      exists in the sessionStorage*/
-    return { endorsement };
+    //return { endorsement };
   } catch (error) {
     await conn.promise().rollback();
     throw error;
@@ -94,12 +106,16 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
     }
 
     // Update mark in the database
-    console.log("subject id",subjectId);
-    console.log("new mark",newSubjectMark);
-    
-    const result = await subjectModel.updateMark(subjectId,studentId, newSubjectMark);
+    console.log("subject id", subjectId);
+    console.log("new mark", newSubjectMark);
 
-    console.log("after update",result);
+    const result = await subjectModel.updateMark(
+      subjectId,
+      studentId,
+      newSubjectMark,
+    );
+
+    console.log("after update", result);
     if (result.affectedRows !== 1) {
       throw new Error("Failed to update subject mark.");
     }
