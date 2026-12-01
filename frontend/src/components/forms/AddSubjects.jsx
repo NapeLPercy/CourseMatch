@@ -83,7 +83,9 @@ export default function AddSubjects({
 
     if (allErrors.length) return;
 
-    handleSubmit({ subjects, year, batchName });
+    showAcademicsCategories
+      ? handleSubmit({ subjects, year, batchName })
+      : handleSubmit(subjects);
   };
 
   const requirements = [

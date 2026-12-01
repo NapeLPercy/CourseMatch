@@ -16,8 +16,7 @@ export default function GuestCalculateAPS() {
     useGuestGetAllQualifications();
 
   const handleCalculateAPS = (subjects) => {
-    const payload = subjects.map((s) => ({ ...s, endorsementSubject: 0 }));
-    mutate(payload, {
+    mutate(subjects, {
       onSuccess: (data) => {
         const filter = new MultiCourseFilter(
           subjects,
