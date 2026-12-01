@@ -9,10 +9,8 @@ import GuestResultsSummary from "../data-display/GuestResultsSummary";
 import { calculateApsFaqs } from "../../Utils/textData/SeoFaqs";
 
 export default function GuestCalculateAPS() {
-  const [results, setResults] = useState(() => {
-    const saved = sessionStorage.getItem("guest-aps-results");
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [results, setResults] = useState(null);
+
   const { data: allSystemSubjects } = useGetAllSystemSubjects();
   const { mutate, isPending, isSuccess, isError, error, reset } =
     useGuestGetAllQualifications();
