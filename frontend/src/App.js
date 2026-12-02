@@ -58,7 +58,6 @@ import CookiePolicy from "./components/data-display/legal/CookiePolicy";
 import PrivacyPolicy from "./components/data-display/legal/PrivacyPolicy";
 import Popia from "./components/data-display/legal/POPIA";
 import AppNavigationLayout from "./components/layout/AppNavigationLayout";
-//import AdminAddQualification from "./components/forms/AdminAddCourse";
 import AdminViewQualifications from "./components/data-display/AdminViewQualification";
 import AdminAddUniversity from "./components/forms/AdminAddUniversity";
 import AdminViewUniversities from "./components/data-display/AdminViewUniversities";
@@ -72,6 +71,8 @@ import MyCareerGoals from "./components/data-display/CareerGoals";
 import MyPersonalityProfile from "./components/data-display/PersonalityProfile";
 import StudentAddSubjects from "./components/forms/StudentAddSubjects";
 import GuestCalculateAPS from "./components/forms/GuestCalculateAPS";
+import GuestResultsSummary from "./components/data-display/GuestResultsSummary";
+
 function App() {
   return (
     <UserProvider>
@@ -120,6 +121,7 @@ function App() {
                 {/* -------------------------------- */}
 
                 <Route path="/aps-calculator" element={<GuestCalculateAPS/>} />
+                <Route path="/aps-calculator/results" element={<GuestResultsSummary/>} />
 
                 <Route
                   path="/nsfas-eligibility-checker"

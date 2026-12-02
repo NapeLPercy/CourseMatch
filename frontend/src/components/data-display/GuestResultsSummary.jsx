@@ -1,20 +1,17 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  GraduationCap,
-  Building2,
-  BookOpen,
-  ArrowRight,
-  ChevronLeft,
-  Trophy,
-} from "lucide-react";
+import { GraduationCap, BookOpen, ArrowRight, Trophy } from "lucide-react";
 import "../../styles/GuestResultsSummary.css";
-import RelatedPosts from "../RelatedPosts";
 import SEO from "../ui/SEO";
 import { useAuth } from "../../context/AuthContext";
 import PageHeader from "../ui/PageHeader";
 
-export default function GuestResultsSummary({ data, posts = [], onReset }) {
+export default function GuestResultsSummary() {
+  const [results, setResults] = useState(() => {
+    const apsResults = sessionStorage.getItem("guest-aps-results");
+    return apsResults ? JSON.parse(apsResults) : null;
+  });
+
   const navigate = useNavigate();
   const { user } = useAuth();
   const ctaRef = useRef(null);
@@ -23,9 +20,11 @@ export default function GuestResultsSummary({ data, posts = [], onReset }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  if (!data) return null;
-
-  const { courses = [], universityAPS = [], qualifiedUniversities = 0 } = data;
+  const {
+    courses = [],
+    universityAPS = [],
+    qualifiedUniversities = 0,
+  } = results;
   const count = courses?.length;
 
   const scrollToCta = () =>
@@ -47,7 +46,7 @@ export default function GuestResultsSummary({ data, posts = [], onReset }) {
           subtitle="Based on your subjects and marks, here's what you qualify for."
           pillOne={`${count} ${count === 1 ? "Qualification" : "Qualifications"}`}
           pillTwo={`${qualifiedUniversities} ${qualifiedUniversities === 1 ? "University" : "Univesities"}`}
-          onBack={onReset}
+          backPath="/aps-calculator"
           backBtnText="Back to APS Calculator"
         />
 
@@ -144,11 +143,6 @@ export default function GuestResultsSummary({ data, posts = [], onReset }) {
             <ArrowRight size={18} strokeWidth={2.5} />
           </button>
         </div>
-
-        <RelatedPosts
-          posts={posts}
-          header="Here are some of the APS related posts"
-        />
       </div>
     </>
   );

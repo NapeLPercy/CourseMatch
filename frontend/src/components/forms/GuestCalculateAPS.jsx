@@ -1,18 +1,16 @@
-import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import SEO from "../ui/SEO";
 import AddSubjects from "./AddSubjects";
 import { Calculator } from "lucide-react";
 import { useGetAllSystemSubjects } from "../../hooks/useSubjects";
 import { useGuestGetAllQualifications } from "../../hooks/useGuest";
 import MultiCourseFilter from "../../Utils/courseFilters/multiCourseFilter";
-import GuestResultsSummary from "../data-display/GuestResultsSummary";
 import { calculateApsFaqs } from "../../Utils/textData/SeoFaqs";
 
 export default function GuestCalculateAPS() {
-  const [results, setResults] = useState(null);
-
+  const navigate = useNavigate();
   const { data: allSystemSubjects } = useGetAllSystemSubjects();
-  const { mutate, isPending, isSuccess, isError, error, reset } =
+  const { mutate, isPending, isSuccess, isError, error } =
     useGuestGetAllQualifications();
 
   const handleCalculateAPS = (subjects) => {
@@ -28,7 +26,9 @@ export default function GuestCalculateAPS() {
           "guest-aps-results",
           JSON.stringify(computedResults),
         );
-        setResults(computedResults);
+
+        //navigate to APS results
+        navigate("/aps-calculator/results");
       },
       onError: (error) => {
         console.log(error?.response, "here is the errro");
@@ -36,16 +36,6 @@ export default function GuestCalculateAPS() {
     });
   };
 
-  const handleReset = () => {
-    sessionStorage.removeItem("guest-aps-results");
-    setResults(null);
-    reset();
-  };
-
-  if (results)
-    return (
-      <GuestResultsSummary data={results} posts={[]} onReset={handleReset} />
-    );
   return (
     <>
       <SEO
