@@ -23,7 +23,7 @@ async function addSubjects(subjects, batchName, year, studentId) {
   try {
     await conn.promise().beginTransaction();
 
-    //checks if subjects batch already exist
+    //checks if subjects batch already exists
     const existingBatch = await subjectBatchModel.getSubjectBatchByNameAndYear(
       studentId,
       batchName,
@@ -52,6 +52,13 @@ async function addSubjects(subjects, batchName, year, studentId) {
 
     //let { endorsement } = computeEndorsementAndAPSSubjects(subjects);
     //await insertStudentEndorsement(endorsement, userId);
+
+    //if batch doesn't exist, this batch is auto selected
+    const doesBatchExist =
+      await subjectBatchModel.checkIfAnyBatchExists(studentId);
+    if (!doesBatchExist) {
+      await subjectBatchModel.updateSelectedBatch(studentId, subjectBatchId);
+    }
 
     await conn.promise().commit();
     /*always return an endorsement, if the req returns before this point,

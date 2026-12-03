@@ -32,8 +32,6 @@ module.exports = {
     return new Promise((resolve, reject) => {
       db.query(sql, [studentId, name, year], (err, result) => {
         if (err) return reject(err);
-
-        console.log("This is the results bro", result);
         resolve(result.insertId);
       });
     });

@@ -1,4 +1,3 @@
-const { v4: uuidv4 } = require("uuid");
 const dotenv = require("dotenv");
 dotenv.config();
 const { computeStudentDashboard } = require("../services/studentService");

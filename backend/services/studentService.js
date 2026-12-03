@@ -210,7 +210,8 @@ async function computeStudentDashboard(userId, studentId) {
     },
     flags: {
       hasSubjects: !!subjects?.length,
-      hasProfile: !!basicProfile?.dreamJob,
+      hasCareerGoals: !!basicProfile?.dreamJob,
+      hasPersonalityProfile: !!basicProfile?.strengths,
       hasRecommendation: !!recommendation,
       hasDeepDive: !!deepDive,
       hasComparison: !!comparison,
