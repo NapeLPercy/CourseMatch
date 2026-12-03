@@ -121,7 +121,7 @@ export default function SubjectSelect({
                     }
 
                     // Otherwise it was a tap
-                    handleSelect(s.name);
+                    handleSelect(s);
                   }}
                 >
                   {s.name}
