@@ -72,7 +72,7 @@ import MyPersonalityProfile from "./components/data-display/PersonalityProfile";
 import StudentAddSubjects from "./components/forms/StudentAddSubjects";
 import GuestCalculateAPS from "./components/forms/GuestCalculateAPS";
 import GuestResultsSummary from "./components/data-display/GuestResultsSummary";
-
+import SubjectsSettings from "./components/data-display/SubjectsSettings";
 function App() {
   return (
     <UserProvider>
@@ -120,8 +120,11 @@ function App() {
                 {/* PUBLIC TOOLS AND COURSE PAGES    */}
                 {/* -------------------------------- */}
 
-                <Route path="/aps-calculator" element={<GuestCalculateAPS/>} />
-                <Route path="/aps-calculator/results" element={<GuestResultsSummary/>} />
+                <Route path="/aps-calculator" element={<GuestCalculateAPS />} />
+                <Route
+                  path="/aps-calculator/results"
+                  element={<GuestResultsSummary />}
+                />
 
                 <Route
                   path="/nsfas-eligibility-checker"
@@ -230,6 +233,12 @@ function App() {
                   <Route
                     path="/student/view/career-goals"
                     element={<MyCareerGoals />}
+                  />
+
+                  {/*Settingd */}
+                  <Route
+                    path="/student/settings/subjects"
+                    element={<SubjectsSettings />}
                   />
                 </Route>
 

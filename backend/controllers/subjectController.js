@@ -6,6 +6,8 @@ const {
   addSubjects,
   updateMark,
   getSystemSubjects,
+  getAllSubjectBatches,
+  changeSelectedBatch
 } = require("../services/subjectService");
 
 /*Add subjects*/
@@ -108,6 +110,7 @@ exports.getSystemSubjects = async (req, res) => {
 
 exports.updateMark = async (req, res) => {
   try {
+    console.log("in the update mark");
     const { subjectId } = req.params;
     const { newSubjectMark } = req.body;
     const { userId, studentId } = req;
@@ -132,6 +135,68 @@ exports.updateMark = async (req, res) => {
 
     return res.status(200).json({
       message: updated ? "Mark updated" : "Subject not updated.",
+      success: updated,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      message: "Server error: ",
+      success: false,
+    });
+  }
+};
+
+//getAllSubjectBatches);
+exports.getAllSubjectBatches = async (req, res) => {
+  try {
+    const { userId, studentId } = req;
+
+    if (!userId || !studentId) {
+      return res
+        .status(401)
+        .json({ success: false, message: "You are not authorized" });
+    }
+
+    const allBatches = await getAllSubjectBatches(studentId);
+
+    return res.status(200).json({
+      message: "Subject categories fetched successfully",
+      success: true,
+      subjectCategories: allBatches,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      message: "Server error: ",
+      success: false,
+    });
+  }
+};
+
+//updateSelectedSubjectsCategory);
+exports.updateSelectedSubjectsCategory = async (req, res) => {
+  try {
+    const { batchId } = req.params;
+    const { userId, studentId } = req;
+
+    if (!userId || !studentId) {
+      return res
+        .status(401)
+        .json({ success: false, message: "You are not authorized" });
+    }
+
+    if (!batchId) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Batch id is required" });
+    }
+
+    const updated = await changeSelectedBatch(studentId,batchId);
+
+    return res.status(200).json({
+      message: updated
+        ? "Subject category updated"
+        : "Subject category not updated.",
       success: updated,
     });
   } catch (err) {

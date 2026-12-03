@@ -8,9 +8,9 @@ import {
 } from "lucide-react";
 
 export default function SetupSection({ flags, navigate }) {
-  const { hasSubjects, hasProfile } = flags;
-  const both = hasSubjects && hasProfile;
-  const none = !hasSubjects && !hasProfile;
+  const { hasSubjects, hasPersonalityProfile } = flags;
+  const both = hasSubjects && hasPersonalityProfile;
+  const none = !hasSubjects && !hasPersonalityProfile;
   const pct = both ? 100 : none ? 0 : 50;
 
   let message =
@@ -19,10 +19,10 @@ export default function SetupSection({ flags, navigate }) {
   if (both) {
     message =
       "You're all set — personalised AI career tools are now fully unlocked!";
-  } else if (hasSubjects && !hasProfile) {
+  } else if (hasSubjects && !hasPersonalityProfile) {
     message =
       "Subjects added successfully! Complete your profile to unlock personalised AI insights and recommendations.";
-  } else if (!hasSubjects && hasProfile) {
+  } else if (!hasSubjects && hasPersonalityProfile) {
     message =
       "Profile completed! Add your subjects to start discovering courses and AI-powered recommendations.";
   }
@@ -59,7 +59,7 @@ export default function SetupSection({ flags, navigate }) {
               Add subjects
             </button>
           )}
-          {!hasProfile && (
+          {!hasPersonalityProfile && (
             <button
               className="db__setup-btn db__setup-btn--purple"
               onClick={() => navigate("/student/add/personality")}

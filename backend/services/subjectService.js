@@ -147,10 +147,19 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
   }
 }
 
+async function getAllSubjectBatches(studentId) {
+  return await subjectBatchModel.getSubjectBatchesByStudentId(studentId);
+}
+
+async function changeSelectedBatch(studentId, batchId) {
+  return await subjectBatchModel.updateSelectedBatch(studentId, batchId);
+}
 module.exports = {
   getSubjects,
   updateMark,
   addSubjects,
   getSystemSubjects,
   computeEndorsementAndAPSSubjects,
+  getAllSubjectBatches,
+  changeSelectedBatch,
 };

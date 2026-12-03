@@ -5,27 +5,37 @@ import { useGetAllSystemSubjects } from "../../hooks/useSubjects";
 import useAddStudentSubjects from "../../hooks/useSubjects";
 import MinorCourseMatching from "../data-display/MinorCourseMatching";
 import { getCachedDashboard } from "../../Utils/studentDashboardCache";
+import { useNavigate } from "react-router-dom";
 
 export default function StudentAddSubjects() {
-  const [preview, setPreview] = useState(false);
-
+  const navigate = useNavigate();
   const { data: allSystemSubjects } = useGetAllSystemSubjects();
   const { mutate, isPending, isSuccess, isError, error } =
     useAddStudentSubjects();
 
-  // const hasProfile = getCachedDashboard().data.flags.hasProfile;
+  // const { hasPersonalityProfile, hasCarrerGoals } =
+  //   getCachedDashboard().data.flags;
 
   //submits subjects
   const handleAddSubjects = (payload) => {
     mutate(payload, {
       onSuccess: (data) => {
         sessionStorage.removeItem("student_dashboard");
-        setPreview(true);
+        // //navigate to career goals
+        // if (hasCarrerGoals) {
+        //   navigate("/student/add/career-goals", {
+        //     state: { throughAddSubjects: true },
+        //   });
+        //   return;
+        // } else if (hasPersonalityProfile) {
+        //   navigate("/student/add/personality", {
+        //     state: { throughAddSubjects: true },
+        //   });
+        // }
       },
     });
   };
 
-  if (preview) return <MinorCourseMatching />;
   return (
     <>
       <AddSubjects

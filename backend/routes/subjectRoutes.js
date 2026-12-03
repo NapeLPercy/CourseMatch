@@ -20,10 +20,7 @@ router.get(
   subjectController.getSubjects,
 );
 
-router.get(
-  "/all",
-  subjectController.getSystemSubjects,
-);
+router.get("/all", subjectController.getSystemSubjects);
 
 router.patch(
   "/:subjectId",
@@ -31,6 +28,21 @@ router.patch(
   authorize("STUDENT"),
   attachProfileId,
   subjectController.updateMark,
+);
+
+router.get(
+  "/categories",
+  authenticate,
+  authorize("STUDENT"),
+  attachProfileId,
+  subjectController.getAllSubjectBatches,
+);
+router.patch(
+  "/selected-category/:batchId",
+  authenticate,
+  authorize("STUDENT"),
+  attachProfileId,
+  subjectController.updateSelectedSubjectsCategory,
 );
 
 module.exports = router;

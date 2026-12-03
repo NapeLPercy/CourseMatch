@@ -16,6 +16,7 @@ import {
   Newspaper,
   BarChart3,
   Goal,
+  Settings,
 } from "lucide-react";
 
 export const NAV_CONFIG = {
@@ -189,6 +190,16 @@ export const NAV_CONFIG = {
           {
             path: "/university-prospectuses",
             label: "Prospectus Downloader",
+          },
+        ],
+      },
+      {
+        label: "Settings",
+        icon: Settings,
+        dropdown: [
+          {
+            path: "/student/settings/subjects",
+            label: "Subjects Category",
           },
         ],
       },

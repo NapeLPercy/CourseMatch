@@ -1,4 +1,4 @@
-import { api} from "./api";
+import { api } from "./api";
 
 export async function getSubjects() {
   const res = api.get(`/api/subjects`);
@@ -17,4 +17,12 @@ export async function addStudentSubjects(subjectsData) {
 
 export async function updateMark(subjectId, newSubjectMark) {
   return api.patch(`/api/subjects/${subjectId}`, { newSubjectMark });
+}
+
+export async function selectSubjectCategory(batchId) {
+  return api.patch(`/api/subjects/selected-category/${batchId}`);
+}
+
+export async function getAllSubjectCategories() {
+  return api.get(`/api/subjects/categories`);
 }
