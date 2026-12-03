@@ -135,7 +135,7 @@ module.exports = {
   // Get all subjects except generic English
   getAllSubjects: async () => {
     const sql = `
-    SELECT subject_id, name
+    SELECT subject_id AS id, name
     FROM subject
     WHERE name <> 'English'
     ORDER BY name;

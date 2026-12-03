@@ -49,9 +49,19 @@ export default function AddSubjects({
   const change = (i, field, val) => {
     setSubjects((prev) => {
       const copy = [...prev];
-      copy[i] = { ...copy[i], [field]: val };
+
+      if (field === "subject") {
+        copy[i] = {
+          ...copy[i],
+          ...val,
+        };
+      } else {
+        copy[i] = { ...copy[i], [field]: val };
+      }
+
       return copy;
     });
+
     if (errors.length) setErrors([]);
   };
 
@@ -154,7 +164,7 @@ export default function AddSubjects({
 
             <SubjectSelect
               value={s.name}
-              onChange={(val) => change(i, "name", val)}
+              onChange={(val) => change(i, "subject", val)}
               takenNames={takenNames}
               subjects={allSystemSubjects}
             />

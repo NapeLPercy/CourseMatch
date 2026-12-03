@@ -1,7 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { Search, ChevronDown, BookOpen } from "lucide-react";
 
-export default function SubjectSelect({ value, onChange, takenNames, subjects=[] }) {
+export default function SubjectSelect({
+  value,
+  onChange,
+  takenNames,
+  subjects = [],
+}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const wrap = useRef(null);
@@ -55,9 +60,7 @@ export default function SubjectSelect({ value, onChange, takenNames, subjects=[]
         <BookOpen size={15} strokeWidth={2} className="as__select-icon" />
 
         <span
-          className={`as__select-val ${
-            !value ? "as__select-val--ph" : ""
-          }`}
+          className={`as__select-val ${!value ? "as__select-val--ph" : ""}`}
         >
           {value || "Select a subject…"}
         </span>
@@ -95,13 +98,13 @@ export default function SubjectSelect({ value, onChange, takenNames, subjects=[]
             {filtered.length > 0 ? (
               filtered.map((s) => (
                 <li
-                  key={s.subject_id}
+                  key={s.id}
                   className={`as__select-option ${
                     s.name === value ? "as__select-option--active" : ""
                   }`}
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    handleSelect(s.name);
+                    handleSelect(s);
                   }}
                   onTouchStart={() => {
                     isScrolling.current = false;
@@ -125,9 +128,7 @@ export default function SubjectSelect({ value, onChange, takenNames, subjects=[]
                 </li>
               ))
             ) : (
-              <li className="as__select-empty">
-                No match for "{query}"
-              </li>
+              <li className="as__select-empty">No match for "{query}"</li>
             )}
           </ul>
         </div>

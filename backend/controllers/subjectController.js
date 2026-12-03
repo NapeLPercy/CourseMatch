@@ -81,7 +81,6 @@ exports.getSubjects = async (req, res) => {
       message: "Subjects successfuly fetched!",
     });
   } catch (error) {
-    console.error("Get subjects error:", error);
     return res.status(500).json({
       message: "Error fetching subjects",
       success: false,
@@ -100,7 +99,6 @@ exports.getSystemSubjects = async (req, res) => {
       message: "System Subjects successfuly fetched!",
     });
   } catch (error) {
-    console.error("Get System subjects error:", error);
     return res.status(500).json({
       message: "Error fetching System subjects",
       success: false,
@@ -110,7 +108,6 @@ exports.getSystemSubjects = async (req, res) => {
 
 exports.updateMark = async (req, res) => {
   try {
-    console.log("in the update mark");
     const { subjectId } = req.params;
     const { newSubjectMark } = req.body;
     const { userId, studentId } = req;
@@ -138,7 +135,6 @@ exports.updateMark = async (req, res) => {
       success: updated,
     });
   } catch (err) {
-    console.error(err);
     return res.status(500).json({
       message: "Server error: ",
       success: false,
@@ -165,7 +161,6 @@ exports.getAllSubjectBatches = async (req, res) => {
       subjectCategories: allBatches,
     });
   } catch (err) {
-    console.error(err);
     return res.status(500).json({
       message: "Server error: ",
       success: false,
@@ -200,7 +195,6 @@ exports.updateSelectedSubjectsCategory = async (req, res) => {
       success: updated,
     });
   } catch (err) {
-    console.error(err);
     return res.status(500).json({
       message: "Server error: ",
       success: false,

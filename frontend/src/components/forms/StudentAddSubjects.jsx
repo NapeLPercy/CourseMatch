@@ -13,25 +13,19 @@ export default function StudentAddSubjects() {
   const { mutate, isPending, isSuccess, isError, error } =
     useAddStudentSubjects();
 
-  // const { hasPersonalityProfile, hasCarrerGoals } =
-  //   getCachedDashboard().data.flags;
-
   //submits subjects
   const handleAddSubjects = (payload) => {
-    mutate(payload, {
+    const sanitizedPayload = {
+      ...payload,
+      subjects: payload.subjects.map(({ id, name, mark }) => ({
+        id,
+        name,
+        mark,
+      })),
+    };
+    mutate(sanitizedPayload, {
       onSuccess: (data) => {
         sessionStorage.removeItem("student_dashboard");
-        // //navigate to career goals
-        // if (hasCarrerGoals) {
-        //   navigate("/student/add/career-goals", {
-        //     state: { throughAddSubjects: true },
-        //   });
-        //   return;
-        // } else if (hasPersonalityProfile) {
-        //   navigate("/student/add/personality", {
-        //     state: { throughAddSubjects: true },
-        //   });
-        // }
       },
     });
   };

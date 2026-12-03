@@ -56,6 +56,7 @@ async function addSubjects(subjects, batchName, year, studentId) {
     //if batch doesn't exist, this batch is auto selected
     const doesBatchExist =
       await subjectBatchModel.checkIfAnyBatchExists(studentId);
+
     if (!doesBatchExist) {
       await subjectBatchModel.updateSelectedBatch(studentId, subjectBatchId);
     }
