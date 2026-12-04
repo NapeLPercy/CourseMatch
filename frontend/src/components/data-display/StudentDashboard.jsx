@@ -50,9 +50,16 @@ export default function StudentDashboard() {
       const { data } = await getStudentDashboard();
 
       const dashboard = data.dashboard;
-      if (dashboard.subjects?.length) {
-        addSubjects(dashboard.subjects);
-        sessionStorage.setItem("endorsement", JSON.stringify(dashboard.profile.endorsement));
+
+      if (dashboard.subjectBatches?.length) {
+        const selectedSubjectsCategory = dashboard.subjectBatches.find(
+          (batch) => batch.isSelected,
+        ).subjects;
+        addSubjects(selectedSubjectsCategory);
+        sessionStorage.setItem(
+          "endorsement",
+          JSON.stringify(dashboard.profile.endorsement),
+        );
       }
 
       setDashData(dashboard);
@@ -86,7 +93,7 @@ export default function StudentDashboard() {
 
   if (!dashData) return null;
 
-  const { subjects, profile, activity, flags } = dashData;
+  const { subjectBatches, profile, activity, flags } = dashData;
 
   const firstName = profile?.fullName?.split(" ")[0] || null;
   const grade = profile?.grade || null;
@@ -127,7 +134,9 @@ export default function StudentDashboard() {
       <AIUsageSection flags={flags} />
 
       {/* 3. Subjects chart */}
-      {subjects?.length > 0 && <SubjectsChart subjects={subjects} />}
+      {subjectBatches?.length > 0 && (
+        <SubjectsChart subjectBatches={subjectBatches} />
+      )}
 
       {/* 4. AI Content */}
       {(activity?.recommendation ||

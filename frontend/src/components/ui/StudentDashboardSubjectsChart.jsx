@@ -1,6 +1,4 @@
-import {
-  TrendingUp
-} from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -22,7 +20,8 @@ function getMarkColor(mark) {
   return "#dc2626"; // fail
 }
 
-export default function SubjectsChart({ subjects }) {
+export default function SubjectsChart({ subjectBatches }) {
+  const subjects = subjectBatches.find((batch) => batch.isSelected).subjects;
   const sorted = [...subjects]
     .map((s) => ({ name: s.name, mark: Number(s.mark) }))
     .sort((a, b) => b.mark - a.mark);

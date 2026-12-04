@@ -193,6 +193,8 @@ async function getSingleMatchedCourse(userId, recommendationId) {
 
 async function computeStudentDashboard(userId, studentId) {
   const subjects = await subjectModel.getSubjectsByStudentIdForUser(studentId);
+  const subjectBatches = groupSubjectsByBatch(subjects);
+
   const basicProfile = await getStudentBasicProfile(userId);
   const activity = await getDashboardAiData(userId);
 
@@ -201,7 +203,7 @@ async function computeStudentDashboard(userId, studentId) {
   const comparison = parseComparison(activity.comparison);
 
   return {
-    subjects,
+    subjectBatches,
     profile: basicProfile,
     activity: {
       recommendation,
@@ -209,7 +211,10 @@ async function computeStudentDashboard(userId, studentId) {
       comparison,
     },
     flags: {
-      hasSubjects: !!subjects?.length,
+      hasSubjects: subjectBatches.some((batch) => batch.subjects.length > 0),
+      hasSelectedSubjects: subjectBatches.some(
+        (batch) => batch.isSelected && batch.subjects.length > 0,
+      ),
       hasCareerGoals: !!basicProfile?.dreamJob,
       hasPersonalityProfile: !!basicProfile?.strengths,
       hasRecommendation: !!recommendation,
@@ -217,6 +222,33 @@ async function computeStudentDashboard(userId, studentId) {
       hasComparison: !!comparison,
     },
   };
+}
+
+//format student subject based on batches
+function groupSubjectsByBatch(subjects = []) {
+  const batches = new Map();
+
+  for (const subject of subjects) {
+    if (!batches.has(subject.batch_id)) {
+      batches.set(subject.batch_id, {
+        batchId: subject.batch_id,
+        batchName: subject.batch_name,
+        batchYear: subject.batch_year,
+        isSelected: Boolean(subject.is_selected),
+        subjects: [],
+      });
+    }
+
+    batches.get(subject.batch_id).subjects.push({
+      studentSubjectId: subject.student_subject_id,
+      id: subject.id,
+      name: subject.name,
+      mark: subject.mark,
+      endorsementSubject: subject.endorsement_subject,
+    });
+  }
+
+  return Array.from(batches.values());
 }
 
 //get all of my ai recommended courses
