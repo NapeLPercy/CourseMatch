@@ -35,7 +35,7 @@ module.exports = {
       });
     });
   },
-  //get subjects batches
+  //get subjects batches, shows selected batch
   getSubjectBatchesByStudentId: async (studentId) => {
     const sql = `
     SELECT
@@ -52,6 +52,33 @@ module.exports = {
       ON sp.id = sb.student_id
     WHERE sb.student_id = ?
     ORDER BY sb.year DESC, sb.created_at DESC
+  `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [studentId], (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
+    });
+  },
+
+  //subjects from the selected batch only
+  getSubjectsFromSelectedBatch: async (studentId) => {
+    const sql = `
+    SELECT
+      ss.student_subject_id,
+      ss.subject_id AS id,
+      s.name,
+      ss.mark,
+      ss.endorsement_subject,
+      ss.batch_id
+    FROM student_subject ss
+    JOIN subject s
+      ON s.subject_id = ss.subject_id
+    JOIN student_profile sp
+      ON sp.id = ss.student_id
+    WHERE ss.student_id = ?
+      AND ss.batch_id = sp.selected_batch_id
   `;
 
     return new Promise((resolve, reject) => {

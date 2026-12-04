@@ -85,6 +85,10 @@ async function getSubjects(studentId) {
   return await subjectModel.getSubjectsByStudentIdForUser(studentId);
 }
 
+//get selected subjects
+async function getSelectedBatchSubjects(studentId){
+  return await subjectBatchModel.getSubjectsFromSelectedBatch(studentId);
+}
 //get all available subjects
 async function getSystemSubjects() {
   return await subjectModel.getAllSubjects();
@@ -163,4 +167,5 @@ module.exports = {
   computeEndorsementAndAPSSubjects,
   getAllSubjectBatches,
   changeSelectedBatch,
+  getSelectedBatchSubjects
 };
