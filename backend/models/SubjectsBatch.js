@@ -62,18 +62,18 @@ module.exports = {
     });
   },
   //checks if student got any subject batch
-  checkIfAnyBatchExists: async (studentId) => {
+  checkIfSelectedBatchExists: async (studentId) => {
     const sql = `
-    SELECT id
-    FROM subject_batch
-    WHERE student_id = ?
+    SELECT selected_batch_id
+    FROM student_profile
+    WHERE id = ?
     LIMIT 1
   `;
 
     return new Promise((resolve, reject) => {
       db.query(sql, [studentId], (err, result) => {
         if (err) return reject(err);
-        resolve(result.length > 0);
+        resolve(result.length > 0 && result[0].selected_batch_id !== null);
       });
     });
   },
