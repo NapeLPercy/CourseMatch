@@ -261,16 +261,67 @@ module.exports = {
   },
   //Delete a qualification
   deleteQualification: async (qualificationCode) => {
-    const sql = `DELETE FROM qualification WHERE code = ?`;
-
-    return new Promise((resolve, reject) => {
-      db.query(sql, [qualificationCode], (err, result) => {
+    const connection = await new Promise((resolve, reject) => {
+      db.getConnection((err, connection) => {
         if (err) return reject(err);
-
-        resolve({
-          affectedRows: result.affectedRows,
-        });
+        resolve(connection);
       });
     });
+
+    try {
+      await new Promise((resolve, reject) => {
+        connection.beginTransaction((err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+
+      const deleteSubjectsSql = `
+      DELETE FROM qualification_subject
+      WHERE qualification_code = ?
+    `;
+
+      await new Promise((resolve, reject) => {
+        connection.query(deleteSubjectsSql, [qualificationCode], (err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+
+      const deleteQualificationSql = `
+      DELETE FROM qualification
+      WHERE code = ?
+    `;
+
+      const result = await new Promise((resolve, reject) => {
+        connection.query(
+          deleteQualificationSql,
+          [qualificationCode],
+          (err, result) => {
+            if (err) return reject(err);
+            resolve(result);
+          },
+        );
+      });
+
+      await new Promise((resolve, reject) => {
+        connection.commit((err) => {
+          if (err) return reject(err);
+          resolve();
+        });
+      });
+
+      return {
+        affectedRows: result.affectedRows,
+      };
+    } catch (error) {
+      await new Promise((resolve) => {
+        connection.rollback(() => resolve());
+      });
+
+      throw error;
+    } finally {
+      connection.release();
+    }
   },
 };
