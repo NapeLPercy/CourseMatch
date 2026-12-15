@@ -198,10 +198,10 @@ exports.getAdminAccounts = async (req, res) => {
         .json({ success: false, message: "Not authenticated" });
     }
 
-        const result = await getAdminAccounts();
+        const users = await getAdminAccounts();
 
     return res.status(200).json({
-      result,
+     users,
       success: true,
       message: "Accounts successfully fetched",
     });

@@ -1,6 +1,4 @@
-
-
-import { Search, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 
 export default function StatusPill({ value, label }) {
   return (

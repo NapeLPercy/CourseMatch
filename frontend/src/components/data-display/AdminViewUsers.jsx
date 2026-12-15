@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { Search, UsersRound, Calendar, Mail } from "lucide-react";
 import "../../styles/AdminViewUsers.css";
-import { getAllAccounts } from "../../services/accountService";
+import { useGetAllAccounts } from "../../hooks/useAccounts";
 import { formatTimestamp } from "../../Utils/datetime";
 import ErrorState from "../ui/ErrorState";
 import AdminUserListSkeleton from "../ui/AdminViewUsersSkeleton";
@@ -14,45 +14,41 @@ function getInitials(email) {
 }
 
 export default function AdminUserList() {
+  const {
+    data,
+    error,
+    isPending: loading,
+    refetch: fetchUsers,
+  } = useGetAllAccounts();
+
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   const navigate = useNavigate();
 
-  const fetchUsers = async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      const { data } = await getAllAccounts();
-      setUsers(data.result);
-    } catch {
-      setError("Failed to load users data");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useState(() => {
-    fetchUsers();
-  }, []);
-
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return users.filter((u) => {
+    return data?.users.filter((u) => {
       const matchQ =
         !q ||
         u.email.toLowerCase().includes(q) ||
         u.user_id.toLowerCase().includes(q);
       const matchF =
         filter === "all" ||
-        (filter === "complete" && u.hasProfile && u.hasSubjects) ||
-        (filter === "incomplete" && (!u.hasProfile || !u.hasSubjects));
+        (filter === "incomplete" &&
+          (!u.hasCarrerGoals ||
+            !u.hasPersonalityProfile ||
+            !u.hasSubjects ||
+            !u.hasComparisons ||
+            !u.hasRecomendations ||
+            !u.hasCarrerGoals)) ||
+        (filter === "complete" &&
+          u.hasPersonalityProfile &&
+          u.hasCarrerGoals &&
+          u.hasSubjects);
       return matchQ && matchF;
     });
-  }, [users, search, filter]);
+  }, [data, search, filter]);
 
   const handleSendEmail = (user) => {
     navigate("/admin/send-email", {
@@ -101,11 +97,11 @@ export default function AdminUserList() {
 
       {/* Count */}
       <p className="aul__count">
-        <span>{filtered.length}</span> user{filtered.length !== 1 ? "s" : ""}
+        <span>{filtered?.length}</span> user{filtered?.length !== 1 ? "s" : ""}
       </p>
 
       {/* Table */}
-      {filtered.length === 0 ? (
+      {filtered?.length === 0 ? (
         <div className="aul__empty">
           <Search size={36} strokeWidth={1.5} />
           <p>No users match your search.</p>
@@ -120,7 +116,8 @@ export default function AdminUserList() {
                 <th>Status</th>
                 <th>Last Login</th>
                 <th>Joined</th>
-                <th>Profile</th>
+                <th>Career Goals</th>
+                <th>Personality Profile</th>
                 <th>Subjects</th>
                 <th>Recommendations</th>
                 <th>Comparisions</th>
@@ -129,7 +126,7 @@ export default function AdminUserList() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((u) => (
+              {filtered?.map((u) => (
                 <tr key={u.id} className="aul__row">
                   <td>
                     <div className="aul__user-cell">
@@ -161,7 +158,13 @@ export default function AdminUserList() {
                     </span>
                   </td>
                   <td>
-                    <StatusPill value={u.hasProfile} label="Profile" />
+                    <StatusPill value={u.hasCarrerGoals} label="Career Goals" />
+                  </td>
+                  <td>
+                    <StatusPill
+                      value={u.hasPersonalityProfile}
+                      label="Personality Profile"
+                    />
                   </td>
                   <td>
                     <StatusPill value={u.hasSubjects} label="Subjects" />
