@@ -122,7 +122,8 @@ const getAdminAccounts = () => {
           const profile = await accountModel.getStudentProfileByUserId(
             acc.user_id,
           );
-          const hasProfile = !!(profile && profile.dream_job);
+          const hasCareerGoals = !!(profile && profile.dream_job);
+          const hasPersonalityProfile = !!(profile && profile.strengths);
 
           //check subjects
           let hasSubjects = false;
@@ -136,7 +137,7 @@ const getAdminAccounts = () => {
           let hasRecomendations = false;
           let hasComparisons = false;
           let hasDeepDives = false;
-          if (hasProfile) {
+          if (hasPersonalityProfile || hasCareerGoals) {
             hasRecomendations = await accountModel.checkAiRecommendationsExist(
               acc.user_id,
             );
@@ -150,7 +151,8 @@ const getAdminAccounts = () => {
 
           return {
             ...acc,
-            hasProfile: hasProfile,
+            hasPersonalityProfile: hasPersonalityProfile,
+            hasCareerGoals: hasCareerGoals,
             hasSubjects: hasSubjects,
             hasComparisons: hasComparisons,
             hasRecomendations: hasRecomendations,

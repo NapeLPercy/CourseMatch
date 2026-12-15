@@ -192,7 +192,7 @@ WHERE a.role = 'STUDENT' OR a.role IS NULL`;
 
   getStudentProfileByUserId: async (userId) => {
     const sql = `
-    SELECT id, dream_job
+    SELECT id, dream_job, strengths
     FROM student_profile
     WHERE user_id = ?
     LIMIT 1

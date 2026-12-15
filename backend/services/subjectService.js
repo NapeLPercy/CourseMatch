@@ -5,8 +5,9 @@ dotenv.config();
 const subjectModel = require("../models/Subject");
 const subjectBatchModel = require("../models/SubjectsBatch");
 const { insertStudentEndorsement } = require("./studentService");
-const SubjectsSanitizer = require("./subjectsSanitizer");
-const MatricEndorsement = require("./matrixEndorsement");
+const SubjectsSanitizer = require("../utils/subjectsSanitizer");
+const MatricEndorsement = require("../utils/matrixEndorsement");
+
 
 /* 1 Clean subjects
 2 Compute matric endorsement for 7 clean subjects
