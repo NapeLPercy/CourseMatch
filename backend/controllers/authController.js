@@ -1,5 +1,5 @@
 const db = require("../config/db");
-const dotenv = require("dotenv");
+const dotenv=require("dotenv");
 dotenv.config();
 const {
   checkAccount,
@@ -67,6 +67,7 @@ exports.login = async (req, res) => {
 
     const account = results[0];
     if (account?.status === "PENDING") {
+      //send email verify email
       return res.status(403).json({
         success: false,
         status: "PENDING",
@@ -84,6 +85,7 @@ exports.login = async (req, res) => {
     }
 
     const token = generateToken(account);
+    //create a token
 
     await updateLastLogin(account.user_id);
 

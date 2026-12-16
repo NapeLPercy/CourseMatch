@@ -119,4 +119,30 @@ module.exports = {
       });
     });
   },
+
+  //student_batch_evaluation
+  insertBatchEndorsement: async (batchId, endorsement, endorsementStatus) => {
+    const sql = `
+    INSERT INTO student_batch_evaluation (
+      batch_id,
+      endorsement,
+      endorsement_status
+    )
+    VALUES (?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      endorsement = VALUES(endorsement),
+      endorsement_status = VALUES(endorsement_status)
+  `;
+
+    return new Promise((resolve, reject) => {
+      db.query(
+        sql,
+        [batchId, endorsement, endorsementStatus],
+        (err, result) => {
+          if (err) return reject(err);
+          resolve(result);
+        },
+      );
+    });
+  },
 };

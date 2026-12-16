@@ -8,7 +8,6 @@ const { insertStudentEndorsement } = require("./studentService");
 const SubjectsSanitizer = require("../utils/subjectsSanitizer");
 const MatricEndorsement = require("../utils/matrixEndorsement");
 
-
 /* 1 Clean subjects
 2 Compute matric endorsement for 7 clean subjects
 3 Compute and insert endorsement */
@@ -51,8 +50,14 @@ async function addSubjects(subjects, batchName, year, studentId) {
     ]);
     await subjectModel.insertSubjects(subjectValues);
 
-    //let { endorsement } = computeEndorsementAndAPSSubjects(subjects);
-    //await insertStudentEndorsement(endorsement, userId);
+    let { endorsement } = computeEndorsementAndAPSSubjects(subjects);
+
+    await subjectBatchModel.insertBatchEndorsement(
+      subjectBatchId,
+      endorsement,
+      "INDICATIVE",
+    );
+    //await insertStudentEndorsement(endorsement, userId); MUST REMOVE THIS
 
     //if batch doesn't exist, this batch is auto selected
     const doesBatchExist =
@@ -87,7 +92,7 @@ async function getSubjects(studentId) {
 }
 
 //get selected subjects
-async function getSelectedBatchSubjects(studentId){
+async function getSelectedBatchSubjects(studentId) {
   return await subjectBatchModel.getSubjectsFromSelectedBatch(studentId);
 }
 //get all available subjects
@@ -119,8 +124,6 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
     }
 
     // Update mark in the database
-    console.log("subject id", subjectId);
-    console.log("new mark", newSubjectMark);
 
     const result = await subjectModel.updateMark(
       subjectId,
@@ -128,7 +131,6 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
       newSubjectMark,
     );
 
-    console.log("after update", result);
     if (result.affectedRows !== 1) {
       throw new Error("Failed to update subject mark.");
     }
@@ -140,7 +142,12 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
     const { endorsement } = computeEndorsementAndAPSSubjects(studentSubjects);
 
     // Update endorsement
-    await insertStudentEndorsement(endorsement, userId);
+    await subjectBatchModel.insertBatchEndorsement(
+      batchId,
+      endorsement,
+      "INDICATIVE",
+    );
+    // await insertStudentEndorsement(endorsement, userId); must remove this
 
     await conn.promise().commit();
 
@@ -168,5 +175,5 @@ module.exports = {
   computeEndorsementAndAPSSubjects,
   getAllSubjectBatches,
   changeSelectedBatch,
-  getSelectedBatchSubjects
+  getSelectedBatchSubjects,
 };
