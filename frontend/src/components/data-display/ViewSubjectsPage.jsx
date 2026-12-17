@@ -27,14 +27,18 @@ export default function ViewSubjectsPage() {
     }
   };
 
-  const handleSave = async ({ subjectId, mark }) => {
+  const handleSave = async ({ studentSubjectId, subjectBatchId, mark }) => {
     setUpdateError(null);
     try {
-      const { data } = await updateMark(subjectId, mark);
+      const { data } = await updateMark(studentSubjectId, subjectBatchId, mark);
       if (data.success) {
         // Update local state
         setSubjects((prev) =>
-          prev.map((s) => (s.id === subjectId ? { ...s, mark: mark } : s)),
+          prev.map((s) =>
+            s.student_subject_id === studentSubjectId
+              ? { ...s, mark: mark }
+              : s,
+          ),
         );
         return true;
       }

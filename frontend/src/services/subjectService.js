@@ -15,8 +15,10 @@ export async function addStudentSubjects(subjectsData) {
   return res;
 }
 
-export async function updateMark(subjectId, newSubjectMark) {
-  return api.patch(`/api/subjects/${subjectId}`, { newSubjectMark });
+export async function updateMark(studentSubjectId, subjectBatchId, newSubjectMark) {
+  return api.patch(`/api/subjects/${studentSubjectId}/${subjectBatchId}`, {
+    newSubjectMark,
+  });
 }
 
 export async function selectSubjectCategory(batchId) {

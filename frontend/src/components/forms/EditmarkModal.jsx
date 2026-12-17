@@ -11,6 +11,7 @@ export default function EditmarkModal({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   
+  console.log(subject,"this is the subject bro");
   const validate = (value) => {
     const num = Number(value);
 
@@ -39,7 +40,8 @@ export default function EditmarkModal({
     setSaving(true);
 
     await onSave({
-      subjectId: subject.id,
+      studentSubjectId: subject.student_subject_id,
+      subjectBatchId:subject.batch_id,
       mark: Number(mark),
     });
 
