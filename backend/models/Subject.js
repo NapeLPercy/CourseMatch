@@ -124,18 +124,22 @@ module.exports = {
   },
 
   //Update single mark value
-  updateMark: async (subjectId, studentId, subjectMark) => {
+  updateMark: async (studentSubjectId, studentId, subjectMark) => {
     const sql = `
       UPDATE student_subject
       SET mark = ?
-      WHERE subject_id = ? AND student_id = ?
+      WHERE student_subject_id = ? AND student_id = ?
     `;
 
     return new Promise((resolve, reject) => {
-      db.query(sql, [subjectMark, subjectId, studentId], (err, result) => {
-        if (err) return reject(err);
-        resolve(result);
-      });
+      db.query(
+        sql,
+        [subjectMark, studentSubjectId, studentId],
+        (err, result) => {
+          if (err) return reject(err);
+          resolve(result);
+        },
+      );
     });
   },
   // Get all subjects except generic English

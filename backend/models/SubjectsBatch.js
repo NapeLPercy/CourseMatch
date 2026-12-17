@@ -17,7 +17,7 @@ module.exports = {
       });
     });
   },
-  //get batch by name ans surname
+  //get batch by name and surname
   getSubjectBatchByNameAndYear: async (studentId, name, year) => {
     const sql = `
     SELECT id, name, year
@@ -56,6 +56,31 @@ module.exports = {
 
     return new Promise((resolve, reject) => {
       db.query(sql, [studentId], (err, result) => {
+        if (err) return reject(err);
+        resolve(result);
+      });
+    });
+  },
+
+  //get subjects under a specific batch
+  getSubjectsByBatchId: async (batchId) => {
+    const sql = `
+    SELECT
+      ss.student_subject_id AS studentSubjectId,
+      ss.subject_id AS id,
+      s.name,
+      ss.mark,
+      ss.endorsement_subject,
+      ss.batch_id
+    FROM student_subject ss
+    JOIN subject s
+      ON ss.subject_id = s.subject_id
+    WHERE ss.batch_id = ?
+    ORDER BY ss.mark DESC;
+  `;
+
+    return new Promise((resolve, reject) => {
+      db.query(sql, [batchId], (err, result) => {
         if (err) return reject(err);
         resolve(result);
       });

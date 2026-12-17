@@ -100,7 +100,12 @@ async function getSystemSubjects() {
   return await subjectModel.getAllSubjects();
 }
 // Update a mark value
-async function updateMark(userId, studentId, subjectId, newSubjectMark) {
+async function updateMark(
+  studentId,
+  studentSubjectId,
+  subjectBatchId,
+  newSubjectMark,
+) {
   const conn = await new Promise((resolve, reject) => {
     db.getConnection((err, connection) => {
       if (err) return reject(err);
@@ -111,22 +116,25 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
   try {
     await conn.promise().beginTransaction();
 
-    // Fetch current subjects
-    const studentSubjects = await getSubjects(studentId);
+    // Fetch subjects belonging to the specified academic batch.
+    // Previously, subjects were fetched directly using studentId.
+    const studentSubjects =
+      await subjectBatchModel.getSubjectsByBatchId(subjectBatchId);
 
-    // Find the subject to update
+    // Find the specific student subject record using its unique ID.
+    // This prevents updating the wrong subject when the same subject
+    // exists in multiple academic batches.
     const subjectToUpdate = studentSubjects.find(
-      (subject) => subject.id === Number(subjectId),
+      (subject) => subject.studentSubjectId === Number(studentSubjectId),
     );
 
     if (!subjectToUpdate) {
       throw new Error("Subject not found.");
     }
 
-    // Update mark in the database
-
+    // Update the mark of the selected subject record.
     const result = await subjectModel.updateMark(
-      subjectId,
+      subjectToUpdate.studentSubjectId,
       studentId,
       newSubjectMark,
     );
@@ -135,20 +143,20 @@ async function updateMark(userId, studentId, subjectId, newSubjectMark) {
       throw new Error("Failed to update subject mark.");
     }
 
-    // Update the in-memory object
+    // Update the in-memory subject record so endorsement is
+    // recalculated using the new mark without fetching subjects again.
     subjectToUpdate.mark = newSubjectMark.toString();
 
-    // Recompute endorsement
+    // Recalculate endorsement using only subjects from this batch.
     const { endorsement } = computeEndorsementAndAPSSubjects(studentSubjects);
 
-    // Update endorsement
+    // Save the updated endorsement against the academic batch.
+    // This inserts a new evaluation or updates the existing one.
     await subjectBatchModel.insertBatchEndorsement(
-      batchId,
+      subjectBatchId,
       endorsement,
       "INDICATIVE",
     );
-    // await insertStudentEndorsement(endorsement, userId); must remove this
-
     await conn.promise().commit();
 
     return true;

@@ -7,7 +7,7 @@ const {
   updateMark,
   getSystemSubjects,
   getAllSubjectBatches,
-  changeSelectedBatch
+  changeSelectedBatch,
 } = require("../services/subjectService");
 
 /*Add subjects*/
@@ -108,7 +108,7 @@ exports.getSystemSubjects = async (req, res) => {
 
 exports.updateMark = async (req, res) => {
   try {
-    const { subjectId } = req.params;
+    const { studentSubjectId, subjectBatchId } = req.params;
     const { newSubjectMark } = req.body;
     const { userId, studentId } = req;
 
@@ -128,7 +128,12 @@ exports.updateMark = async (req, res) => {
       return res.status(400).json({ message: "Mark must be 0-100" });
     }
 
-    const updated = await updateMark(userId, studentId, subjectId, markNum);
+    const updated = await updateMark(
+      studentId,
+      studentSubjectId,
+      subjectBatchId,
+      markNum,
+    );
 
     return res.status(200).json({
       message: updated ? "Mark updated" : "Subject not updated.",
@@ -186,7 +191,7 @@ exports.updateSelectedSubjectsCategory = async (req, res) => {
         .json({ success: false, message: "Batch id is required" });
     }
 
-    const updated = await changeSelectedBatch(studentId,batchId);
+    const updated = await changeSelectedBatch(studentId, batchId);
 
     return res.status(200).json({
       message: updated

@@ -23,7 +23,7 @@ router.get(
 router.get("/all", subjectController.getSystemSubjects);
 
 router.patch(
-  "/:subjectId",
+  "/:studentSubjectId/:subjectBatchId",
   authenticate,
   authorize("STUDENT"),
   attachProfileId,
