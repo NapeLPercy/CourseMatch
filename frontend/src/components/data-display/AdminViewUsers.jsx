@@ -36,15 +36,15 @@ export default function AdminUserList() {
       const matchF =
         filter === "all" ||
         (filter === "incomplete" &&
-          (!u.hasCarrerGoals ||
+          (!u.hasCareerGoals ||
             !u.hasPersonalityProfile ||
             !u.hasSubjects ||
             !u.hasComparisons ||
             !u.hasRecomendations ||
-            !u.hasCarrerGoals)) ||
+            !u.hasCareerGoals)) ||
         (filter === "complete" &&
           u.hasPersonalityProfile &&
-          u.hasCarrerGoals &&
+          u.hasCareerGoals &&
           u.hasSubjects);
       return matchQ && matchF;
     });
@@ -158,7 +158,7 @@ export default function AdminUserList() {
                     </span>
                   </td>
                   <td>
-                    <StatusPill value={u.hasCarrerGoals} label="Career Goals" />
+                    <StatusPill value={u.hasCareerGoals} label="Career Goals" />
                   </td>
                   <td>
                     <StatusPill
