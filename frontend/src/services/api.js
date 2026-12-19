@@ -3,23 +3,13 @@ import axios from "axios";
 //base url
 const api = axios.create({
   baseURL: process.env.REACT_APP_API_BASE,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
 });
 
-//intercept req to add auth header
-api.interceptors.request.use(
-  (config) => {
-    
-    const rawToken = sessionStorage.getItem("token");
-    const token = rawToken ? JSON.parse(rawToken) : null;
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+export default api;
 
 //handle api errors
 function handleApiError(error, fallbackMessage) {

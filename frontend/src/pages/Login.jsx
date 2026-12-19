@@ -30,9 +30,6 @@ export default function Login() {
       const { data } = await userLogin(form);
 
       // success only reaches here
-      if (data.token) {
-        sessionStorage.setItem("token", JSON.stringify(data.token));
-      }
       const role = data.user.role;
 
       let pathUrl = "/welcome";

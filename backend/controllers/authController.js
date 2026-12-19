@@ -1,5 +1,5 @@
 const db = require("../config/db");
-const dotenv=require("dotenv");
+const dotenv = require("dotenv");
 dotenv.config();
 const {
   checkAccount,
@@ -86,7 +86,6 @@ exports.login = async (req, res) => {
 
     const token = generateToken(account);
     //create a token
-
     await updateLastLogin(account.user_id);
 
     const userData = {
@@ -94,10 +93,18 @@ exports.login = async (req, res) => {
       role: account.role,
     };
 
+    //httpOnly cookie
+    res.cookie("auth_cookie", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+      path: "/",
+    });
+
     return res.status(200).json({
       success: true,
       message: "Login successful",
-      token,
       user: userData,
     });
   } catch (err) {
@@ -200,10 +207,10 @@ exports.getAdminAccounts = async (req, res) => {
         .json({ success: false, message: "Not authenticated" });
     }
 
-        const users = await getAdminAccounts();
+    const users = await getAdminAccounts();
 
     return res.status(200).json({
-     users,
+      users,
       success: true,
       message: "Accounts successfully fetched",
     });

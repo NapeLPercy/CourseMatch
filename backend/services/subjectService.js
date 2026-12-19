@@ -68,10 +68,6 @@ async function addSubjects(subjects, batchName, year, studentId) {
     }
 
     await conn.promise().commit();
-    /*always return an endorsement, if the req returns before this point,
-     it means the subjects already exists, and there endorsement already 
-     exists in the sessionStorage*/
-    //return { endorsement };
   } catch (error) {
     await conn.promise().rollback();
     throw error;

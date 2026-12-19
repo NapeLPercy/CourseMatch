@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
 const AuthContext = createContext(null);
-const AUTH_KEYS = ["user", "student", "role", "token"];
+const AUTH_KEYS = ["user", "student", "role"];
 
 function readStoredUser() {
   try {

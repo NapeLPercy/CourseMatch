@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./config/db");
 const dotenv = require("dotenv");
+const cookieParser = require("cookie-parser");
 const authRoutes = require("./routes/authRoutes");
 const subjectsRoutes = require("./routes/subjectRoutes");
 const uniRoutes = require("./routes/uniRoutes");
@@ -39,6 +40,7 @@ app.use(
 );
 app.use("/uploads", express.static("uploads"));
 app.use(express.json());
+app.use(cookieParser());
 
 // health
 app.get("/health", (req, res) => {
